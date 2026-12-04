@@ -38,6 +38,11 @@ python3 test_server.py && python3 test_signing.py && python3 test_infra.py
 scripts/selftest.sh all        # builds tuff-sandbox:dev, starts it, checks it, stops it
 ```
 
+Without Apple `container`, GitHub > Actions > **Image build test** > Run
+workflow builds the image on a runner without publishing it, prints the
+installed versions, reads a PDF and refuses a PDF bomb. It does not check the
+firewalls.
+
 `all` checks both profiles: the firewalls, the missing privileges, every
 endpoint, a read-only mount, nothing reachable from the file sandbox. To try
 the image in the real app without publishing it, read its digest and start TUFF

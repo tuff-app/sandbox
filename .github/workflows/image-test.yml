@@ -1,0 +1,51 @@
+name: Image build test
+
+# Builds the image the way image.yml does, but keeps it on the runner: nothing
+# is pushed and the job has no access to the registry. It then runs the image's
+# own Python to print what was installed, to read a PDF and to refuse a PDF
+# bomb. Start it by hand before tagging a new image. It does not replace
+# scripts/selftest.sh, which checks the firewalls in a real VM.
+#
+# The actions are pinned to the same commits as image.yml; update both together.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: Containerfile
+          platforms: linux/arm64
+          push: false
+          load: true
+          provenance: false
+          sbom: false
+          tags: tuff-sandbox:test
+      - name: Installed versions
+        run: |
+          docker run --rm --network none --entrypoint python3 tuff-sandbox:test -c '
+          import sys
+          from importlib.metadata import version
+          print("python", sys.version.split()[0])
+          for name in ("pypdf", "trafilatura", "certifi", "lxml", "lxml-html-clean"):
+              print(name, version(name))
+          '
+          docker run --rm --network none --entrypoint dpkg-query tuff-sandbox:test \
+            --show nftables ca-certificates libc6 libssl3t64 zlib1g
+      - name: Read a PDF and refuse a PDF bomb
+        run: |
+          docker run --rm --network none --user 10001:10001 --entrypoint python3 \
+            tuff-sandbox:test -c "$(cat selftest_pdf_bomb.py)"
