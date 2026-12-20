@@ -899,7 +899,10 @@ class LittleHelperTests(unittest.TestCase):
         self.assertIsNone(server.origin_of("http://example.com:99999/"))
 
     def test_allowed_http_origin(self):
-        for url in [DDG + "/html/?q=a", BRAVE + "/res/v1/web/search", TAVILY + "/search",
+        for url in [DDG + "/html/?q=a", "https://lite.duckduckgo.com/lite/",
+                    "https://api.duckduckgo.com/?q=a&format=json",
+                    "https://en.wikipedia.org/w/api.php?action=query",
+                    BRAVE + "/res/v1/web/search", TAVILY + "/search",
                     "HTTPS://API.TAVILY.COM:443/x", "https://api.tavily.com./x", " " + TAVILY + "/ "]:
             self.assertTrue(server.allowed_http_origin(url), url)
         for url in ["http://api.tavily.com/", "https://api.tavily.com:8443/", "https://example.com/",

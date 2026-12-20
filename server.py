@@ -23,8 +23,10 @@ that answers with an HTTP error status comes back with that status and no
 text; a type that is neither a web page, plain text nor a PDF is refused.
 
 /v1/http is the narrow door for search requests. It reaches only
-https://html.duckduckgo.com, https://api.search.brave.com and
-https://api.tavily.com (port 443), sends only the headers on the allow-list,
+https://html.duckduckgo.com, https://lite.duckduckgo.com,
+https://api.duckduckgo.com, https://en.wikipedia.org,
+https://api.search.brave.com and https://api.tavily.com (port 443), sends only
+the headers on the allow-list,
 and answers {final_url, status, content_type, body_base64}. The API key
 headers go to their own provider only: Authorization to api.tavily.com and
 X-Subscription-Token to api.search.brave.com. No header or body is logged.
@@ -215,6 +217,9 @@ PAGE_ACCEPT = "text/html,application/xhtml+xml,text/plain;q=0.9,application/pdf;
 # /v1/http: the only origins it reaches, and which header goes where.
 HTTP_ORIGINS = {
     "html.duckduckgo.com": "https://html.duckduckgo.com",
+    "lite.duckduckgo.com": "https://lite.duckduckgo.com",
+    "api.duckduckgo.com": "https://api.duckduckgo.com",
+    "en.wikipedia.org": "https://en.wikipedia.org",
     "api.search.brave.com": "https://api.search.brave.com",
     "api.tavily.com": "https://api.tavily.com",
 }
